@@ -581,7 +581,7 @@
   // Démarrage
   const pNaiss = parseISO(PARAMS.get('naissance'));
   if (pNaiss) { NAISSANCE = pNaiss; ecrireStock(PARAMS.get('naissance')); }
-  else NAISSANCE = parseISO(lireStock());
+  else NAISSANCE = parseISO(lireStock()) || parseISO('2004-02-04'); // date de Victor par défaut
   // À l'ouverture : on rejoue en accéléré les dernières 24 heures de marche, pour voir le chemin
   // parcouru depuis hier, puis la position reste à jour en direct.
   function ouverture() {

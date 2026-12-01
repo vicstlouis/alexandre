@@ -220,7 +220,7 @@
   function zoneVisible() {
     const [w, h] = taille();
     const haut = document.querySelector('.haut').getBoundingClientRect().bottom + 8;
-    const bas = $('fiche').getBoundingClientRect().top - 8;
+    const bas = h - 16;
     return { w, h, cx: w / 2, cy: (haut + Math.max(haut + 80, bas)) / 2, hv: Math.max(80, bas - haut) };
   }
   function centrer(lon, lat, k, duree) {
@@ -232,16 +232,6 @@
   }
   const kPourKm = (km) => zoneVisible().w / (km * PXKM);
   const bornerK = (k) => { const [a, b] = zoom.scaleExtent(); return Math.max(a, Math.min(b, k)); };
-
-  function vueEnsemble() {
-    const feats = R.filter((r) => r.perse || r.J <= ETAT.J).map((r) => r.feature);
-    const [[x0, y0], [x1, y1]] = chemin.bounds({ type: 'FeatureCollection', features: feats });
-    const z = zoneVisible();
-    const k = bornerK(Math.min(z.w / (x1 - x0), z.hv / (y1 - y0)) * 0.92);
-    const t = d3.zoomIdentity.translate(z.cx - k * (x0 + x1) / 2, z.cy - k * (y0 + y1) / 2).scale(k);
-    suivre = false;
-    svg.transition().duration(700).call(zoom.transform, t);
-  }
 
   // Couches qui dépendent de la date
   function dessinerCarte(s) {
@@ -292,7 +282,7 @@
     const k = T.k;
     const ax = ecran(s.lon, s.lat);
     const reserve = [[ax[0] - 22, ax[1] - 22, ax[0] + 22, ax[1] + 22]];
-    for (const id of ['dateBloc', 'btnReglages', 'outils', 'fiche', 'infoRegion']) {
+    for (const id of ['dateBloc', 'voyage', 'infoRegion']) {
       const el = $(id); if (!el || el.hidden) continue;
       const b = el.getBoundingClientRect(); reserve.push([b.left - 4, b.top - 4, b.right + 4, b.bottom + 4]);
     }
@@ -362,37 +352,58 @@
     ecrire(gLblReg, regs);
     ecrire(gLblFl, fls);
 
-    // Détachements : petit groupe de points
-    gDets.selectAll('g').data(s.dets, (d) => d.nom + d.role).join('g')
-      .attr('transform', (d) => { const p = ecran(d.lon, d.lat); return `translate(${p[0]},${p[1]})`; })
-      .each(function () {
-        const n = d3.select(this);
-        if (n.selectAll('circle').empty()) for (let q = 0; q < 7; q++) { const a = q * 2.4, r = 2 + Math.sqrt(q) * 2.4; n.append('circle').attr('class', 'soldat-det').attr('r', 1.6).attr('cx', Math.cos(a) * r).attr('cy', Math.sin(a) * r); }
-      });
+    // Détachements : une masse de points proportionnelle à leur effectif
+    gDets.selectAll('path').data(s.dets, (d) => d.nom + d.role).join('path').attr('class', 'soldats-det')
+      .attr('d', (d) => { const p = ecran(d.lon, d.lat); return chemPoints(masse(Math.round(d.n / HOMMES_PAR_POINT), null, 0), p[0], p[1]); });
 
     // Alexandre et son armée
     dessinerAlex(s, ax);
   }
 
+  // ---------- Troupes : 1 point = HOMMES_PAR_POINT hommes ----------
+  const HOMMES_PAR_POINT = 1000;
+  const bruit = (i) => { const x = Math.sin(i * 12.9898 + 4.1414) * 43758.5453; return x - Math.floor(x) - 0.5; };
+  // Disposition de n points autour de (0,0) : en camp (disque) ou en colonne derrière lui (dir = vecteur unitaire)
+  function masse(n, dir, trou) {
+    const pts = [], sp = 4;
+    if (dir) {
+      const files = Math.max(2, Math.round(Math.sqrt(n / 5)));
+      for (let q = 0; q < n; q++) {
+        const rang = Math.floor(q / files), file = q % files;
+        const d = trou + 3 + rang * sp + bruit(q) * 1.2, lat = (file - (files - 1) / 2) * sp + bruit(q + 99) * 1.2;
+        pts.push([dir[0] * d - dir[1] * lat, dir[1] * d + dir[0] * lat]);
+      }
+    } else {
+      const c = sp / 1.77, depart = trou ? Math.ceil((trou / c) ** 2) : 0;
+      for (let q = depart; q < n + depart; q++) {
+        const a = q * 2.39996, r = c * Math.sqrt(q + 0.5);
+        pts.push([Math.cos(a) * r + bruit(q) * 1.1, Math.sin(a) * r + bruit(q + 7) * 1.1]);
+      }
+    }
+    return pts;
+  }
+  const chemPoints = (pts, x, y) => pts.map(([a, b]) => 'M' + (x + a).toFixed(1) + ' ' + (y + b).toFixed(1) + 'h0').join('');
+
+  // Effectif avec Alexandre : l'armée moins les détachements partis ailleurs (Antipater est en Europe)
+  function effectifs(s) {
+    if (s.mort || !s.armee || !s.armee.n) return { total: 0, avecLui: 0 };
+    const partis = s.dets.filter((d) => d.nom !== 'Antipater').reduce((t, d) => t + d.n, 0);
+    return { total: s.armee.n, avecLui: Math.max(Math.round(s.armee.n * 0.25), s.armee.n - partis), estime: !!s.armee.e || partis > 0 };
+  }
+
   function dessinerAlex(s, ax) {
-    gAlex.attr('transform', `translate(${ax[0]},${ax[1]})`);
-    const n = s.mort ? 0 : Math.max(6, Math.min(40, Math.round((s.armee ? s.armee.n : 18000) / 3000)));
-    let pts = [];
+    gAlex.attr('transform', 'translate(' + ax[0] + ',' + ax[1] + ')');
+    const n = Math.round(effectifs(s).avecLui / HOMMES_PAR_POINT);
+    let dir = null;
     if (s.marche) {
       // en colonne derrière lui, dans le sens de la marche
       const a = ecran(s.marche.de.lon, s.marche.de.lat), b = ecran(s.lon, s.lat);
-      let dx = a[0] - b[0], dy = a[1] - b[1]; const L0 = Math.hypot(dx, dy) || 1; dx /= L0; dy /= L0;
-      for (let q = 0; q < n; q++) {
-        // colonne sur trois files
-        const d = 10 + Math.floor(q / 3) * 3.4, lat = ((q % 3) - 1) * 3.4 + (((q * 7919) % 7) / 7 - 0.5) * 1.2;
-        pts.push([dx * d - dy * lat, dy * d + dx * lat]);
-      }
-    } else {
-      for (let q = 0; q < n; q++) { const a = q * 2.39996, r = 8 + Math.sqrt(q) * 3.1; pts.push([Math.cos(a) * r, Math.sin(a) * r]); }
+      const dx = a[0] - b[0], dy = a[1] - b[1], L0 = Math.hypot(dx, dy);
+      if (L0 > 0.5) dir = [dx / L0, dy / L0];
     }
-    gAlex.selectAll('circle.soldat').data(pts).join('circle').attr('class', 'soldat').attr('r', 1.5).attr('cx', (d) => d[0]).attr('cy', (d) => d[1]);
+    gAlex.selectAll('path.soldats').data([0]).join('path').attr('class', 'soldats').attr('d', chemPoints(masse(n, dir, 9), 0, 0));
     gAlex.selectAll('circle.pouls').data(s.mort ? [] : [0]).join('circle').attr('class', 'pouls').attr('r', 7);
-    gAlex.selectAll('circle.moi').data([0]).join('circle').attr('class', 'moi').attr('r', s.mort ? 5.5 : 7).attr('class', 'moi ' + (s.mort ? 'alex-mort' : 'alex'));
+    gAlex.selectAll('circle.moi').data([0]).join('circle').attr('r', s.mort ? 5.5 : 7).attr('class', 'moi ' + (s.mort ? 'alex-mort' : 'alex'));
     gAlex.selectAll('circle.moi').raise();
   }
 
@@ -411,93 +422,22 @@
       ? `<b>${r.n}</b> · <span class="gris">auj. ${r.auj}</span><br>${r.nom ? 'Ralliée' : 'Conquise'} le ${dateTexte(r.J)}, à ${ageTexte(ageAlex(r.J))}. ${r.note}.`
       : `<b>${r.n}</b> · <span class="gris">auj. ${r.auj}</span><br>Encore perse à cette date.`;
     box.hidden = false;
-    placerOutils();
     clearTimeout(minuteurInfo); minuteurInfo = setTimeout(() => { box.hidden = true; }, 5000);
   });
 
   // =================================================================
-  // Fiche (texte)
+  // En-tête : date, âge, nombre d'hommes
   // =================================================================
-  function nomLieu(e) { return e.id ? L[e.id][0] : 'un lieu de passage'; }
-  function sousTitre(e) { return e.id ? `${L[e.id][3]} · aujourd’hui ${L[e.id][4]}${L[e.id][5] ? ' · lieu débattu' : ''}` : ''; }
-  function ilYa(n) { return n === 0 ? 'aujourd’hui' : n === 1 ? 'hier' : `il y a ${plur(n, 'jour')}`; }
-  const KIND = { bataille: 'Bataille', siege: 'Siège', fondation: 'Fondation', naissance: 'Naissance', mort: 'Mort' };
-
-  function remplirFiche(s, age) {
-    const c = s.chap;
+  function remplirEntete(s, age) {
     const J = Math.floor(s.J);
-    let kicker, titre, sous, badge = c ? c.f : 'e';
-    if (s.mort) {
-      kicker = 'Après Alexandre';
-      titre = nomLieu(E[s.i]);
-      const am = ageAlex(MORT_J);
-      sous = `Alexandre est mort à Babylone à ${am.ans} ans, il y a ${plur(Math.floor((J - MORT_J) / 365.25) || 0, 'an')}`;
-      if (J - MORT_J < 365) sous = `Alexandre est mort à Babylone ${ilYa(J - MORT_J)}`;
-    } else if (s.marche) {
-      const m = s.marche, d0 = Math.floor(m.dep), N = Math.max(1, m.arr - d0), n = Math.max(1, J - d0 + 1);
-      kicker = 'En route vers';
-      titre = nomLieu(m.vers);
-      sous = `Jour ${Math.min(n, N)} sur ${N} · depuis ${nomLieu(m.de).replace(/ \(.*\)$/, '')} · ≈ ${nf(m.km)} km`;
-      badge = 'e';
-    } else {
-      const lieu = s.sejour.lieu, n = J - s.sejour.debut + 1;
-      if (c && c.J === J && KIND[c.k]) kicker = KIND[c.k];
-      else if (c && c.J === J && s.sejour.depart) kicker = 'Départ';
-      else if (c && c.J === J && n > 1) kicker = 'Aujourd’hui';
-      else if (c && c.k === 'siege' && c.id === lieu.id) kicker = `Siège · jour ${n}`;
-      else if (n > 730) kicker = `Ici depuis ${Math.floor(n / 365.25)} ans`;
-      else if (n > 120) kicker = `Ici depuis ${Math.floor(n / 30.44)} mois`;
-      else kicker = n === 1 ? 'Arrivée' : `Séjour · jour ${n}`;
-      titre = nomLieu(lieu);
-      sous = sousTitre(lieu);
-    }
-    $('kicker').textContent = kicker;
-    $('titre').textContent = titre;
-    $('sous').textContent = sous;
-    $('badge').textContent = s.marche ? 'Position estimée' : FIAB[badge];
-    $('badge').className = 'badge f-' + badge;
-
-    if (c) {
-      const depuis = J - c.J;
-      $('evtTitre').innerHTML = `${c.t} <span class="quand">· ${depuis <= 0 ? dateTexte(c.J, true) : ilYa(depuis)}</span>`;
-      $('texte').textContent = c.x;
-      $('src').textContent = `Sources : ${c.s} · ${FIAB[c.f]}${s.marche ? ' (pour cet événement)' : ''}`;
-    }
-    const nv = s.nouvelles;
-    $('nouveauTerr').hidden = !nv.length;
-    if (nv.length) $('nouveauTerr').textContent = `Nouveau territoire : ${nv.map((r) => `${r.n} (${ilYa(J - r.J)})`).join(', ')}`;
-
-    // À venir
-    $('blocAvenir').hidden = !s.prochain;
-    if (s.prochain) {
-      const p = s.prochain, n = p.J - J;
-      $('avenir').innerHTML = `Dans ${plur(n, 'jour')} : <b>${p.t}</b>. Tu auras alors ${ageTexte(ageAlex(p.J))}.`;
-    }
-    // Troupes
-    $('blocArmee').hidden = s.mort || !s.armee;
-    if (s.armee) {
-      const a = s.armee;
-      $('armee').innerHTML = `${a.e ? 'Environ ' : ''}<b>${nf(a.n)}</b> hommes${a.e ? ' (estimation)' : ''}. ${a.x}.`;
-      $('armeeSrc').textContent = `Dernier chiffre connu : ${dateTexte(a.J, true)} · ${a.s}`;
-      const dd = s.dets.filter((d) => d.nom !== 'Antipater');
-      $('dets').textContent = dd.length ? 'Détachements : ' + dd.map((d) => `${d.nom}, ${d.role.charAt(0).toLowerCase() + d.role.slice(1)}`).join(' ; ') + '.' : 'Toute l’armée marche avec lui.';
-    }
-    // Empire
-    $('nbRegions').textContent = s.regions.length;
-    $('nbKm').textContent = nf(Math.round(s.km / 10) * 10);
-    $('nbVilles').textContent = s.villes;
-    $('listeRegions').innerHTML = s.regions.slice().reverse().map((r) => `<li><span>${r.n}${r.nom ? ' <span class="gris">(alliance)</span>' : ''}</span><span class="gris">${dateTexte(r.J, true)}</span></li>`).join('');
-    $('blocEmpire').hidden = !s.regions.length;
-
-    // En-tête
     $('dateAlex').textContent = dateTexte(J);
-    if (VOYAGE !== null) {
-      $('ageLigne').textContent = J >= NAISS_J ? (s.mort ? `${ageTexte(ageAlex(J))} après sa naissance` : `Alexandre a ${ageTexte(ageAlex(J))}`) : '';
-    } else if (!age) {
-      $('ageLigne').textContent = s.mort ? '' : `Alexandre a ${ageTexte(ageAlex(J))}`;
-    } else {
-      $('ageLigne').textContent = s.mort ? `Tu as ${ageTexte(age)}. Alexandre n’a pas vécu jusque-là.` : `Alexandre a ${ageTexte(age)}, comme toi aujourd’hui`;
-    }
+    let ligne;
+    if (VOYAGE !== null || !age) ligne = s.mort ? 'Après la mort d’Alexandre' : 'Alexandre a ' + ageTexte(ageAlex(J));
+    else ligne = s.mort ? 'Tu as ' + ageTexte(age) + ' ; Alexandre est mort à 32 ans' : ageTexte(age) + ', comme toi';
+    $('ageLigne').textContent = ligne;
+    const ef = effectifs(s);
+    $('troupes').hidden = !ef.avecLui;
+    if (ef.avecLui) $('troupes').textContent = (ef.estime ? '≈ ' : '') + nf(Math.round(ef.avecLui / 100) * 100) + ' hommes · 1 point = 1 000';
   }
 
   // =================================================================
@@ -530,12 +470,8 @@
     const avant = ETAT;
     ETAT = etat(Math.max(J, NAISS_J));
     dessinerCarte(ETAT);
-    if (!opts.leger || Math.floor(ETAT.J) !== ficheJour) { remplirFiche(ETAT, jj && jj.age); ficheJour = Math.floor(ETAT.J); }
+    if (!opts.leger || Math.floor(ETAT.J) !== ficheJour) { remplirEntete(ETAT, jj && jj.age); ficheJour = Math.floor(ETAT.J); }
     $('voyage').hidden = VOYAGE === null;
-    $('btnRetour').hidden = VOYAGE === null;
-    const curseur = $('curseur');
-    if (document.activeElement !== curseur) curseur.value = Math.min(Math.max(J, NAISS_J), MORT_J);
-    placerOutils();
     if (opts.centrer) centrer(ETAT.lon, ETAT.lat, opts.k, opts.duree);
     else if (suivre && avant) {
       const p = ecran(ETAT.lon, ETAT.lat), z = zoneVisible();
@@ -560,42 +496,13 @@
     animation = requestAnimationFrame(pas);
   }
 
-  function placerOutils() {
-    const haut = $('fiche').getBoundingClientRect().top;
-    const b = window.innerHeight - haut + 12;
-    $('outils').style.bottom = b + 'px';
-    $('infoRegion').style.bottom = b + 'px';
-  }
+  // Toucher la date : recentrer sur Alexandre. Appui long : changer sa date de naissance.
+  let appui = 0, appuiLong = false;
+  $('dateBloc').addEventListener('pointerdown', () => { appuiLong = false; clearTimeout(appui); appui = setTimeout(() => { appuiLong = true; ouvrirAccueil(); }, 650); });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach((t) => $('dateBloc').addEventListener(t, () => clearTimeout(appui)));
+  $('dateBloc').addEventListener('click', () => { if (appuiLong) return; suivre = true; centrer(ETAT.lon, ETAT.lat, Math.max(T.k, kPourKm(1100)), 600); });
+  $('dateBloc').addEventListener('contextmenu', (e) => e.preventDefault());
 
-  // Fiche ouverte / fermée
-  function basculer(ouvrir) {
-    const f = $('fiche');
-    const o = ouvrir === undefined ? !f.classList.contains('ouverte') : ouvrir;
-    f.classList.toggle('ouverte', o);
-    if (!o) $('defile').scrollTop = 0;
-    setTimeout(placerOutils, 360);
-  }
-  $('poignee').addEventListener('click', () => basculer());
-  $('dateBloc').addEventListener('click', () => basculer(true));
-  let y0 = null;
-  $('fiche').addEventListener('touchstart', (e) => { y0 = e.touches[0].clientY; }, { passive: true });
-  $('fiche').addEventListener('touchend', (e) => {
-    if (y0 === null) return;
-    const dy = e.changedTouches[0].clientY - y0; y0 = null;
-    const ouverte = $('fiche').classList.contains('ouverte');
-    if (dy < -40 && !ouverte) basculer(true);
-    else if (dy > 50 && ouverte && $('defile').scrollTop <= 0) basculer(false);
-  });
-  $('defile').addEventListener('click', (e) => { if (!$('fiche').classList.contains('ouverte') && !e.target.closest('button,input')) basculer(true); });
-
-  // Boutons de carte
-  $('btnCentrer').addEventListener('click', () => { suivre = true; centrer(ETAT.lon, ETAT.lat, Math.max(T.k, kPourKm(1100)), 600); });
-  $('btnVue').addEventListener('click', vueEnsemble);
-
-  // Explorer
-  const curseur = $('curseur');
-  curseur.min = NAISS_J; curseur.max = MORT_J; curseur.step = 1;
-  curseur.addEventListener('input', () => { arreterLecture(); cancelAnimationFrame(animation); VOYAGE = +curseur.value; suivre = true; rendre(); });
   function revenir() {
     arreterLecture();
     const depuis = ETAT ? ETAT.J : undefined;
@@ -603,31 +510,28 @@
     animerVers(jCible(), 1400, { depuis });
   }
   $('btnAujourdhui').addEventListener('click', revenir);
-  $('btnRetour').addEventListener('click', revenir);
-  // Lecture accélérée : le temps s'écoule en continu (VITESSE jours par seconde)
-  const VITESSE = 40;
+  // Lecture accélérée (touche espace, sur ordinateur) : le temps s'écoule en continu
+  const VITESSE = 40; // jours par seconde
   let lecture = 0, tPrec = 0;
-  function arreterLecture() { if (lecture) { cancelAnimationFrame(lecture); lecture = 0; $('btnLecture').textContent = '▶ Lecture accélérée'; } }
+  function arreterLecture() { if (lecture) { cancelAnimationFrame(lecture); lecture = 0; } }
   function boucleLecture(now) {
     const dt = tPrec ? Math.min(0.1, (now - tPrec) / 1000) : 0;
     tPrec = now;
     VOYAGE = Math.min(MORT_J, VOYAGE + dt * VITESSE);
     rendre({ leger: true });
-    if (VOYAGE >= MORT_J) { lecture = 0; arreterLecture(); rendre(); } else lecture = requestAnimationFrame(boucleLecture);
+    if (VOYAGE >= MORT_J) { lecture = 0; rendre(); } else lecture = requestAnimationFrame(boucleLecture);
   }
-  $('btnLecture').addEventListener('click', () => {
+  function basculerLecture() {
     if (lecture) return arreterLecture();
     cancelAnimationFrame(animation);
     if (VOYAGE === null) VOYAGE = Math.max(NAISS_J, Math.min(ETAT.J, MORT_J));
     if (VOYAGE >= MORT_J) VOYAGE = NAISS_J;
-    suivre = true;
-    basculer(false);
-    $('btnLecture').textContent = '❚❚ Pause';
-    tPrec = 0;
+    suivre = true; tPrec = 0;
     lecture = requestAnimationFrame(boucleLecture);
-  });
+  }
   document.addEventListener('keydown', (e) => {
     if (!ETAT || e.target.tagName === 'INPUT') return;
+    if (e.key === ' ') { e.preventDefault(); basculerLecture(); return; }
     const pas = e.shiftKey ? 30 : 1;
     if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
       arreterLecture();
@@ -637,33 +541,47 @@
     }
   });
 
-  // Accueil
+  // Accueil : la date se tape au clavier (JJ-MM-AAAA), sans calendrier
+  function lireJJMMAAAA(txt) {
+    const m = /^(\d{2})-(\d{2})-(\d{4})$/.exec((txt || '').trim());
+    if (!m) return null;
+    const d = +m[1], mo = +m[2], y = +m[3];
+    const t = new Date(Date.UTC(y, mo - 1, d));
+    if (y < 1900 || t.getUTCFullYear() !== y || t.getUTCMonth() !== mo - 1 || t.getUTCDate() !== d) return null;
+    return { y, m: mo, d };
+  }
+  $('naissance').addEventListener('input', (e) => {
+    const ch = e.target.value.replace(/\D/g, '').slice(0, 8);
+    let v = ch.slice(0, 2);
+    if (ch.length > 2) v += '-' + ch.slice(2, 4);
+    if (ch.length > 4) v += '-' + ch.slice(4);
+    if (e.inputType && e.inputType.startsWith('delete') && e.target.value.endsWith('-')) v = e.target.value.slice(0, -1);
+    e.target.value = v;
+    $('erreurNaissance').textContent = '';
+  });
   function ouvrirAccueil() {
     $('accueil').hidden = false;
     const t = aujourdHui();
-    $('naissance').max = `${t.y}-${String(t.m).padStart(2, '0')}-${String(t.d).padStart(2, '0')}`;
-    if (NAISSANCE) $('naissance').value = `${NAISSANCE.y}-${String(NAISSANCE.m).padStart(2, '0')}-${String(NAISSANCE.d).padStart(2, '0')}`;
+    if (NAISSANCE) $('naissance').value = `${String(NAISSANCE.d).padStart(2, '0')}-${String(NAISSANCE.m).padStart(2, '0')}-${NAISSANCE.y}`;
+    setTimeout(() => $('naissance').focus(), 50);
   }
   $('formAccueil').addEventListener('submit', (e) => {
     e.preventDefault();
-    const v = parseISO($('naissance').value);
+    const v = lireJJMMAAAA($('naissance').value);
     const t = aujourdHui();
-    if (!v) { $('erreurNaissance').textContent = 'Entre une date valide.'; return; }
+    if (!v) { $('erreurNaissance').textContent = 'Écris ta date sous la forme JJ-MM-AAAA, par exemple 16-11-2004.'; return; }
     if (Date.UTC(v.y, v.m - 1, v.d) > Date.UTC(t.y, t.m - 1, t.d)) { $('erreurNaissance').textContent = 'Cette date est dans le futur.'; return; }
     $('erreurNaissance').textContent = '';
-    NAISSANCE = v; ecrireStock($('naissance').value);
+    NAISSANCE = v; ecrireStock(`${v.y}-${String(v.m).padStart(2, '0')}-${String(v.d).padStart(2, '0')}`);
     $('accueil').hidden = true;
     VOYAGE = null; suivre = true;
     ouverture();
   });
-  $('btnReglages').addEventListener('click', ouvrirAccueil);
-  $('btnNaissance').addEventListener('click', ouvrirAccueil);
 
   // Démarrage
   const pNaiss = parseISO(PARAMS.get('naissance'));
   if (pNaiss) { NAISSANCE = pNaiss; ecrireStock(PARAMS.get('naissance')); }
   else NAISSANCE = parseISO(lireStock());
-  if (PARAMS.get('ouvert') === '1') $('fiche').classList.add('ouverte');
   // À l'ouverture : on rejoue en accéléré les dernières 24 heures de marche, pour voir le chemin
   // parcouru depuis hier, puis la position reste à jour en direct.
   function ouverture() {
@@ -676,7 +594,7 @@
     if (!NAISSANCE && !PARAMS.get('date')) { rendre({ centrer: true, k: kPourKm(1100) }); ouvrirAccueil(); }
     else ouverture();
   });
-  window.addEventListener('resize', () => { bornesZoom(); placerOutils(); planifierOverlay(); });
+  window.addEventListener('resize', () => { bornesZoom(); planifierOverlay(); });
   // « En direct » : la position est recalculée chaque minute (déplacement graduel au fil des heures)
   setInterval(() => { if (VOYAGE === null && NAISSANCE && !lecture && !document.hidden) rendre({ leger: true }); }, 60000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden && VOYAGE === null && NAISSANCE && !lecture) rendre(); });

@@ -66,6 +66,7 @@ for (let i = 0; i < E.length; i++) {
 for (const r of A.regions) { try { jdn(r.d); } catch (x) { err('région ' + r.n + ' : ' + x.message); } }
 for (const a of A.armee) { try { jdn(a.d); } catch (x) { err('armée : ' + x.message); } }
 for (const det of A.detachements) {
+  if (typeof det.n !== 'number') err(`détachement ${det.nom} : effectif n manquant`);
   let prev = -Infinity;
   for (const [d, l] of det.pts) {
     const J = jdn(d);

@@ -33,23 +33,24 @@ Pour aller plus loin (non consultés directement ici) : A. B. Bosworth, *Conques
 
 1. **Ton âge** = années révolues + jours depuis ton dernier anniversaire.
 2. **La date chez Alexandre** = son anniversaire au même âge (20 juillet) + le même nombre de jours. À 22 ans et 15 jours, c'est le 4 août 334 av. J.-C.
-3. **Les étapes** : chaque étape place Alexandre à un lieu précis à une date précise (à 0 h ce jour-là). Entre deux étapes, qu'elles soient attestées ou estimées, on suppose une **marche régulière en ligne droite** : la position est interpolée **à l'heure près** (selon l'heure de ton téléphone), si bien qu'il avance graduellement au fil de la journée et arrive pile à la date de l'étape suivante. La fiche l'indique (« Position estimée »).
+3. **Les étapes** : chaque étape place Alexandre à un lieu précis à une date précise (à 0 h ce jour-là). Entre deux étapes, qu'elles soient attestées ou estimées, on suppose une **marche régulière en ligne droite** : la position est interpolée **à l'heure près** (selon l'heure de ton téléphone), si bien qu'il avance graduellement au fil de la journée et arrive pile à la date de l'étape suivante.
    - S'il se passe un événement au point de départ (bataille, fondation…), il y passe la journée et repart le lendemain matin ; si l'étape suivante est dès le lendemain (poursuite après Gaugamèles), il repart à midi.
    - Un test automatique échantillonne la position toutes les 3 heures sur toute sa vie : aucun saut, et il est à chaque étape à la bonne date.
 4. **Les séjours** (sièges, hivers, fêtes) sont des étapes successives au même endroit : Alexandre ne bouge pas.
 
 Toutes les dates sont dans le **calendrier julien proleptique** (convention des historiens). Les calendriers antiques (mois attiques, macédoniens, babyloniens) sont lunaires ; leur conversion introduit une incertitude de 1 à 2 jours même pour les dates « attestées ».
 
-## Niveaux de fiabilité affichés
+## Niveaux de fiabilité
 
-| Badge | Sens | Nombre d'événements |
+Chaque événement de `data/alexandre.js` porte un niveau de fiabilité et ses sources (auteur, livre, chapitre). L'application n'affiche que la carte ; ces informations restent dans les données.
+
+| Niveau | Sens | Nombre d'événements |
 |---|---|---|
 | **Date attestée** | Jour donné par une source (tablette babylonienne, mois attique + jour, journal royal) | 14 |
 | **Mois connu** | Mois ou quinzaine donnés par les sources ou les chronologies modernes | 84 |
 | **Saison connue** | Seulement la saison ou l'année | 24 |
 | **Date estimée** | Déduite : durée de marche, ordre du récit, « le quatrième jour » après une autre date | 80 |
 
-Chaque événement affiche ses sources (auteur, livre, chapitre).
 
 ## Contrôles automatiques
 
@@ -82,7 +83,7 @@ Gaugamèles, champ de bataille d'Issos (Payas ou Deli Çay), Portes perses, Aorn
 
 - **Trajets en ligne droite** entre deux étapes : la vraie route suivait les vallées et les cols. Quelques points de passage ont été ajoutés pour les grands trajets (Syrie, Mésopotamie, Gédrosie, golfe Persique).
 - **Été 328 en Sogdiane** : guérilla dont les positions exactes sont mal connues ; Alexandre est placé dans les montagnes de Sogdiane.
-- **Effectifs de l'armée** : seuls quelques chiffres sont donnés par les sources (37 100 hommes au départ selon Diodore, 47 000 à Gaugamèles selon Arrien, jusqu'à 120 000 en Inde selon l'*Indica*). Les autres sont des **ordres de grandeur** et sont affichés comme estimations.
+- **Effectifs de l'armée** (1 point = 1 000 hommes) : seuls quelques chiffres sont donnés par les sources (37 100 hommes au départ selon Diodore, 47 000 à Gaugamèles selon Arrien, jusqu'à 120 000 en Inde selon l'*Indica*, 6 000 Macédoniens laissés à Ecbatane, 10 000 vétérans renvoyés avec Cratère). Les autres sont des **ordres de grandeur**, précédés de « ≈ ». Les hommes partis en détachement sont retirés de la masse qui entoure Alexandre et dessinés à part.
 - **Territoires** : les frontières des satrapies sont **tracées à la main**, de façon approximative, d'après les atlas usuels. Les régions seulement alliées ou soumises par ambassade (Grèce, Paphlagonie, Arménie, Chypre, Cyrénaïque, Taxila) sont affichées plus pâles.
 - **Après sa mort**, l'application suit son corps : Babylone, détourné par Ptolémée en 321, Memphis, puis Alexandrie.
 

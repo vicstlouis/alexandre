@@ -577,8 +577,12 @@ window.ALEX = {
   ],
 
   // ---------------- Effectifs de l'armée principale ----------------
-  // e = 1 : estimation (ordre de grandeur), sinon chiffre donné par une source antique
+  // e = 1 : estimation (ordre de grandeur), sinon chiffre donné par une source antique.
+  // Affichage : 1 point = 1 000 hommes. n = 0 : pas d'armée avec lui.
   armee: [
+    { d: '338-07-10', n: 32000, s: 'Diodore XVI.85.5', x: 'Armée de Philippe à Chéronée : plus de 30 000 fantassins et 2 000 cavaliers ; Alexandre commande une aile' },
+    { d: '338-09-20', n: 0, s: '', x: 'Retour à la cour' },
+    { d: '336-10-01', n: 30000, e: 1, s: 'Diodore XVI.85.5 ; XVII.9.3', x: 'Armée royale macédonienne héritée de Philippe' },
     { d: '335-03-15', n: 33000, s: 'Diodore XVII.9.3', x: 'Armée macédonienne en Europe : 30 000 fantassins et 3 000 cavaliers devant Thèbes' },
     { d: '334-04-15', n: 37100, s: 'Diodore XVII.17.3–4 ; Arrien I.11.3', x: '32 000 fantassins et 5 100 cavaliers passent en Asie' },
     { d: '333-03-20', n: 40000, e: 1, s: 'Arrien I.29.4', x: 'Renforts de 3 000 fantassins et 650 cavaliers à Gordion, moins les garnisons laissées en route' },
@@ -596,17 +600,18 @@ window.ALEX = {
   ],
 
   // ---------------- Détachements (corps séparés de l'armée principale) ----------------
+  // n = effectif (e = 1 : estimation, ordre de grandeur). Ils sont retirés des points autour d'Alexandre.
   detachements: [
-    { nom: 'Antipater', role: 'Régent de Macédoine, environ 13 500 hommes', s: 'Diodore XVII.17.5', pts: [['334-04-15', 'pella'], ['323-06-11', 'pella']] },
-    { nom: 'Parménion', role: 'Cavalerie thessalienne et bagages, hiver en Phrygie', s: 'Arrien I.24.3 ; I.29.3', pts: [['334-11-01', 'halicarnasse'], ['334-11-20', 'sardes'], ['334-12-20', [39.1, 30.6]], ['333-03-20', 'gordion']] },
-    { nom: 'Parménion', role: 'Envoyé occuper les passes vers la Syrie', s: 'Arrien II.5.1 ; II.6.1', pts: [['333-09-28', 'tarse'], ['333-10-10', 'portessyr'], ['333-10-25', 'issos_v']] },
-    { nom: 'Parménion', role: 'Prend Damas et le trésor de Darius', s: 'Arrien II.11.9–10 ; II.15.1', pts: [['333-11-12', 'issos'], ['333-11-28', 'damas'], ['332-01-02', 'damas'], ['332-01-10', 'sidon']] },
-    { nom: 'Parménion', role: 'Convoi des bagages par la route royale', s: 'Arrien III.18.1', pts: [['330-01-05', 'uxiens'], ['330-02-05', 'persepolis']] },
-    { nom: 'Parménion', role: 'Garde le trésor d’Ecbatane, assassiné sur ordre', s: 'Arrien III.19.7 ; III.26.3–4', pts: [['330-06-24', 'ecbatane'], ['330-11-20', 'ecbatane']] },
-    { nom: 'Héphestion', role: 'Avec Perdiccas, ouvre la route de l’Indus', s: 'Arrien IV.22.7–8 ; IV.30.9', pts: [['327-08-10', 'nicee'], ['327-10-01', 'peucelaotis'], ['327-11-20', 'hund'], ['326-03-01', 'hund']] },
-    { nom: 'Cratère', role: 'Vétérans, malades et éléphants par l’Arachosie', s: 'Arrien VI.17.3 ; VI.27.3', pts: [['325-06-25', 'sindimana'], ['325-07-25', [29.6, 67.6]], ['325-08-25', 'kandahar'], ['325-10-20', 'ariaspes'], ['325-12-15', 'carmanie']] },
-    { nom: 'Flotte de Néarque', role: 'Voyage par mer de l’Indus au golfe Persique', s: 'Arrien, Indica 21–42', pts: [['325-09-21', 'patala'], ['325-10-01', 'krokala'], ['325-10-25', 'krokala'], ['325-11-10', [25.25, 64.5]], ['325-11-25', [25.1, 62.3]], ['325-12-05', [25.65, 57.75]], ['325-12-12', 'harmozeia'], ['324-01-15', 'harmozeia'], ['324-02-05', [27.0, 54.0]], ['324-02-20', [29.0, 50.8]], ['324-03-01', [30.35, 48.4]], ['324-03-10', 'suse']] },
-    { nom: 'Héphestion', role: 'Gros de l’armée et éléphants par la route côtière', s: 'Arrien VI.28.7', pts: [['324-01-12', 'carmanie'], ['324-02-10', [27.6, 53.0]], ['324-03-10', 'suse']] },
-    { nom: 'Cratère', role: 'Ramène 10 000 vétérans vers la Macédoine', s: 'Arrien VII.12.4 ; Diodore XVIII.4.1', pts: [['324-09-01', 'opis'], ['324-10-25', 'thapsaque'], ['324-12-15', 'tarse'], ['323-06-11', 'tarse']] },
+    { nom: 'Antipater', n: 13500, role: 'Régent de Macédoine, environ 13 500 hommes', s: 'Diodore XVII.17.5', pts: [['334-04-15', 'pella'], ['323-06-11', 'pella']] },
+    { nom: 'Parménion', n: 5000, e: 1, role: 'Cavalerie thessalienne et bagages, hiver en Phrygie', s: 'Arrien I.24.3 ; I.29.3', pts: [['334-11-01', 'halicarnasse'], ['334-11-20', 'sardes'], ['334-12-20', [39.1, 30.6]], ['333-03-20', 'gordion']] },
+    { nom: 'Parménion', n: 3000, e: 1, role: 'Envoyé occuper les passes vers la Syrie', s: 'Arrien II.5.1 ; II.6.1', pts: [['333-09-28', 'tarse'], ['333-10-10', 'portessyr'], ['333-10-25', 'issos_v']] },
+    { nom: 'Parménion', n: 3000, e: 1, role: 'Prend Damas et le trésor de Darius', s: 'Arrien II.11.9–10 ; II.15.1', pts: [['333-11-12', 'issos'], ['333-11-28', 'damas'], ['332-01-02', 'damas'], ['332-01-10', 'sidon']] },
+    { nom: 'Parménion', n: 20000, e: 1, role: 'Convoi des bagages par la route royale', s: 'Arrien III.18.1', pts: [['330-01-05', 'uxiens'], ['330-02-05', 'persepolis']] },
+    { nom: 'Parménion', n: 6000, role: 'Garde le trésor d’Ecbatane avec 6 000 Macédoniens, assassiné sur ordre', s: 'Arrien III.19.7 ; III.26.3–4', pts: [['330-06-24', 'ecbatane'], ['330-11-20', 'ecbatane']] },
+    { nom: 'Héphestion', n: 25000, e: 1, role: 'Avec Perdiccas, ouvre la route de l’Indus', s: 'Arrien IV.22.7–8 ; IV.30.9', pts: [['327-08-10', 'nicee'], ['327-10-01', 'peucelaotis'], ['327-11-20', 'hund'], ['326-03-01', 'hund']] },
+    { nom: 'Cratère', n: 15000, e: 1, role: 'Vétérans, malades et éléphants par l’Arachosie', s: 'Arrien VI.17.3 ; VI.27.3', pts: [['325-06-25', 'sindimana'], ['325-07-25', [29.6, 67.6]], ['325-08-25', 'kandahar'], ['325-10-20', 'ariaspes'], ['325-12-15', 'carmanie']] },
+    { nom: 'Flotte de Néarque', n: 5000, e: 1, role: 'Voyage par mer de l’Indus au golfe Persique', s: 'Arrien, Indica 21–42', pts: [['325-09-21', 'patala'], ['325-10-01', 'krokala'], ['325-10-25', 'krokala'], ['325-11-10', [25.25, 64.5]], ['325-11-25', [25.1, 62.3]], ['325-12-05', [25.65, 57.75]], ['325-12-12', 'harmozeia'], ['324-01-15', 'harmozeia'], ['324-02-05', [27.0, 54.0]], ['324-02-20', [29.0, 50.8]], ['324-03-01', [30.35, 48.4]], ['324-03-10', 'suse']] },
+    { nom: 'Héphestion', n: 30000, e: 1, role: 'Gros de l’armée et éléphants par la route côtière', s: 'Arrien VI.28.7', pts: [['324-01-12', 'carmanie'], ['324-02-10', [27.6, 53.0]], ['324-03-10', 'suse']] },
+    { nom: 'Cratère', n: 10000, role: 'Ramène 10 000 vétérans vers la Macédoine', s: 'Arrien VII.12.4 ; Diodore XVIII.4.1', pts: [['324-09-01', 'opis'], ['324-10-25', 'thapsaque'], ['324-12-15', 'tarse'], ['323-06-11', 'tarse']] },
   ],
 };

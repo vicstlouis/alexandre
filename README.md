@@ -10,7 +10,7 @@ Entre deux étapes datées, il avance graduellement, à l'heure près, pour arri
 
 ## Essayer
 
-En ligne : **https://vicstlouis.github.io/a-ton-age/**
+En ligne : **https://vicstlouis.github.io/alexandre/**
 
 En local : ouvrir `index.html` dans un navigateur (de préférence en mode mobile). Paramètres utiles pour tester :
 

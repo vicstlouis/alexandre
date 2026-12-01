@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Où était Alexandre le Grand quand il avait exactement ton âge ? Sa position, son armée et son empire, jour après jour.">
+<meta name="theme-color" content="#f3f1ec" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121416" media="(prefers-color-scheme: dark)">
+<title>À ton âge</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f3f1ec;
+    --sea: #e3e8e9;
+    --land: #fbfaf6;
+    --coast: #cdc6b6;
+    --river: #b3c6d1;
+    --ink: #24221f;
+    --muted: #776f64;
+    --faint: #a79f92;
+    --empire: #b0502a;
+    --empire-fill: rgba(176, 80, 42, .22);
+    --empire-nom: rgba(176, 80, 42, .09);
+    --perse: rgba(80, 72, 60, .075);
+    --route: #3a342d;
+    --det: #5a4791;
+    --surface: rgba(251, 250, 246, .94);
+    --surface-solid: #fbfaf6;
+    --line: rgba(36, 34, 31, .1);
+    --shadow: 0 -8px 30px rgba(36, 34, 31, .10);
+    --f-j: #2c7a4b; --f-m: #2b6687; --f-s: #9a6410; --f-e: #7a4fa0;
+    --serif: "Cormorant Garamond", "Iowan Old Style", Georgia, serif;
+    --sans: Inter, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #121416; --sea: #0e1215; --land: #1b2024; --coast: #2e353b; --river: #2a3e4b;
+      --ink: #ece7dd; --muted: #a09a8f; --faint: #6d685f;
+      --empire: #e3875f; --empire-fill: rgba(227, 135, 95, .2); --empire-nom: rgba(227, 135, 95, .08);
+      --perse: rgba(220, 210, 190, .05); --route: #ebe4d6; --det: #b9a2ea;
+      --surface: rgba(27, 32, 36, .94); --surface-solid: #1b2024; --line: rgba(236, 231, 221, .1);
+      --shadow: 0 -8px 30px rgba(0, 0, 0, .35);
+      --f-j: #6fc394; --f-m: #82b9de; --f-s: #e3b55e; --f-e: #c59fe8;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #121416; --sea: #0e1215; --land: #1b2024; --coast: #2e353b; --river: #2a3e4b;
+    --ink: #ece7dd; --muted: #a09a8f; --faint: #6d685f;
+    --empire: #e3875f; --empire-fill: rgba(227, 135, 95, .2); --empire-nom: rgba(227, 135, 95, .08);
+    --perse: rgba(220, 210, 190, .05); --route: #ebe4d6; --det: #b9a2ea;
+    --surface: rgba(27, 32, 36, .94); --surface-solid: #1b2024; --line: rgba(236, 231, 221, .1);
+    --shadow: 0 -8px 30px rgba(0, 0, 0, .35);
+    --f-j: #6fc394; --f-m: #82b9de; --f-s: #e3b55e; --f-e: #c59fe8;
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--ink); font-family: var(--sans); }
+  button { font: inherit; color: inherit; }
+  [hidden] { display: none !important; }
+
+  /* ---------- Carte ---------- */
+  #carte { position: fixed; inset: 0; background: var(--sea); touch-action: none; }
+  #svg { width: 100%; height: 100%; display: block; cursor: grab; }
+  #svg:active { cursor: grabbing; }
+  .mer { fill: var(--sea); }
+  .terre { fill: var(--land); }
+  .cote { fill: none; stroke: var(--coast); stroke-width: .7; vector-effect: non-scaling-stroke; }
+  .lacs { fill: var(--sea); stroke: var(--coast); stroke-width: .5; vector-effect: non-scaling-stroke; }
+  .fleuves { fill: none; stroke: var(--river); stroke-width: .9; vector-effect: non-scaling-stroke; stroke-linecap: round; }
+  .perse { fill: var(--perse); }
+  .empire { fill: var(--empire-fill); }
+  .empire-nom { fill: var(--empire-nom); }
+  .bord-empire { fill: none; stroke: var(--empire); stroke-opacity: .45; stroke-width: .8; vector-effect: non-scaling-stroke; }
+  .nouveau { fill: var(--empire-fill); stroke: var(--empire); stroke-width: 1.4; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; animation: clignote 2.4s ease-in-out infinite; }
+  @keyframes clignote { 50% { fill-opacity: .35; } }
+  .route { fill: none; stroke: var(--route); stroke-width: 1.5; stroke-opacity: .75; vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round; }
+  .route.jeune { stroke-width: 1.1; stroke-opacity: .35; stroke-dasharray: 2 3; }
+  .route-det { fill: none; stroke: var(--det); stroke-width: 1.2; stroke-opacity: .55; stroke-dasharray: 2 3; vector-effect: non-scaling-stroke; }
+
+  .lbl-region { font: 600 9.5px/1 var(--sans); letter-spacing: .16em; text-transform: uppercase; fill: var(--faint); pointer-events: none; }
+  .lbl-region.conquis { fill: var(--empire); fill-opacity: .8; }
+  .lbl-lieu { font: 500 12.5px/1 var(--serif); font-style: italic; fill: var(--muted); pointer-events: none; paint-order: stroke; stroke: var(--land); stroke-width: 3px; stroke-linejoin: round; }
+  .lbl-lieu.fort { fill: var(--ink); font-size: 14px; }
+  .lbl-fleuve { font: italic 500 11.5px/1 var(--serif); fill: var(--river); pointer-events: none; }
+  .lbl-det { font: 500 10.5px/1 var(--sans); fill: var(--det); pointer-events: none; paint-order: stroke; stroke: var(--land); stroke-width: 3px; stroke-linejoin: round; }
+  .pt-lieu { fill: var(--route); fill-opacity: .7; }
+  .pt-fond { fill: var(--empire); stroke: var(--land); stroke-width: 1; }
+  .pt-bat { stroke: var(--route); stroke-width: 1.4; stroke-linecap: round; }
+  .soldat { fill: var(--ink); fill-opacity: .5; }
+  .soldat-det { fill: var(--det); fill-opacity: .7; }
+  .alex { fill: var(--empire); stroke: var(--land); stroke-width: 2.2; }
+  .alex-mort { fill: var(--land); stroke: var(--ink); stroke-width: 1.6; }
+  .pouls { fill: none; stroke: var(--empire); stroke-width: 1.5; transform-box: fill-box; transform-origin: center; animation: pouls 2.2s ease-out infinite; }
+  @keyframes pouls { from { transform: scale(1); opacity: .7; } to { transform: scale(3.4); opacity: 0; } }
+
+  /* ---------- Haut de l'écran ---------- */
+  .haut {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 5;
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+    padding: calc(env(safe-area-inset-top, 0px) + 14px) 16px 0; pointer-events: none;
+  }
+  .date-bloc {
+    pointer-events: auto; background: var(--surface); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    border: 1px solid var(--line); border-radius: 14px; padding: 9px 13px 10px; min-width: 0; max-width: calc(100% - 60px);
+    cursor: pointer;
+  }
+  .date-alex { font: 600 19px/1.1 var(--serif); letter-spacing: .01em; }
+  .age-ligne { margin-top: 3px; font-size: 12px; color: var(--muted); line-height: 1.35; }
+  .rond {
+    pointer-events: auto; width: 42px; height: 42px; flex: none; border-radius: 50%; border: 1px solid var(--line);
+    background: var(--surface); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    display: grid; place-items: center; cursor: pointer; padding: 0;
+  }
+  .rond svg { width: 19px; height: 19px; stroke: var(--ink); fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .voyage {
+    position: fixed; z-index: 5; left: 16px; right: 16px; top: calc(env(safe-area-inset-top, 0px) + 84px);
+    display: flex; justify-content: center; pointer-events: none;
+  }
+  .voyage span {
+    pointer-events: auto; font-size: 12px; background: var(--ink); color: var(--bg); border-radius: 999px; padding: 6px 6px 6px 12px;
+    display: inline-flex; align-items: center; gap: 8px;
+  }
+  .voyage button { border: 0; background: var(--bg); color: var(--ink); border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 600; cursor: pointer; }
+
+  .outils-carte { position: fixed; z-index: 4; right: 16px; display: flex; flex-direction: column; gap: 8px; transition: bottom .3s ease; }
+  .info-region {
+    position: fixed; z-index: 4; left: 16px; right: 70px; font-size: 13px; line-height: 1.4;
+    background: var(--surface-solid); border: 1px solid var(--line); border-radius: 12px; padding: 9px 12px; transition: bottom .3s ease;
+  }
+  .info-region b { font-family: var(--serif); font-size: 16px; font-weight: 600; }
+  .info-region .gris { color: var(--muted); }
+
+  /* ---------- Fiche du bas ---------- */
+  .fiche {
+    position: fixed; z-index: 6; left: 0; right: 0; bottom: 0;
+    background: var(--surface); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border-top: 1px solid var(--line); border-radius: 20px 20px 0 0; box-shadow: var(--shadow);
+    max-width: 560px; margin: 0 auto;
+  }
+  .poignee { display: block; width: 100%; border: 0; background: none; padding: 9px 0 3px; cursor: pointer; }
+  .poignee::before { content: ""; display: block; width: 38px; height: 4px; border-radius: 4px; background: var(--faint); opacity: .6; margin: 0 auto; }
+  .defile {
+    padding: 4px 18px calc(env(safe-area-inset-bottom, 0px) + 16px);
+    max-height: 40vh; overflow: hidden; transition: max-height .35s ease;
+    -webkit-mask-image: linear-gradient(#000 calc(100% - 44px), transparent); mask-image: linear-gradient(#000 calc(100% - 44px), transparent);
+    scrollbar-width: none;
+  }
+  .defile::-webkit-scrollbar { display: none; }
+  .fiche.ouverte .defile {
+    max-height: 82vh; overflow-y: auto; overscroll-behavior: contain;
+    -webkit-mask-image: linear-gradient(transparent, #000 14px, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(transparent, #000 14px, #000 calc(100% - 28px), transparent);
+  }
+  .ligne-kicker { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 6px; }
+  .kicker { font-size: 11px; font-weight: 600; letter-spacing: .13em; text-transform: uppercase; color: var(--empire); }
+  .badge { font-size: 11px; font-weight: 500; border-radius: 999px; padding: 3px 9px; border: 1px solid currentColor; white-space: nowrap; }
+  .badge.f-j { color: var(--f-j); } .badge.f-m { color: var(--f-m); } .badge.f-s { color: var(--f-s); } .badge.f-e { color: var(--f-e); }
+  h1.titre { font: 600 30px/1.05 var(--serif); margin: 8px 0 4px; letter-spacing: -.005em; }
+  .sous { font-size: 13px; color: var(--muted); }
+  .evt { margin-top: 14px; }
+  .evt-titre { font-size: 15px; font-weight: 600; line-height: 1.35; }
+  .evt-titre .quand { font-weight: 400; color: var(--muted); }
+  .texte { margin: 6px 0 0; font-size: 15px; line-height: 1.55; }
+  .src { margin-top: 10px; font-size: 12px; color: var(--muted); line-height: 1.45; }
+  .nouveau-terr { margin-top: 10px; font-size: 13px; color: var(--empire); }
+
+  .bloc { border-top: 1px solid var(--line); margin-top: 18px; padding-top: 14px; }
+  .bloc h2 { margin: 0 0 8px; font-size: 11px; font-weight: 600; letter-spacing: .13em; text-transform: uppercase; color: var(--muted); }
+  .bloc p { margin: 0; font-size: 14px; line-height: 1.5; }
+  .bloc .petit { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .chiffres { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .chiffre b { display: block; font: 600 24px/1.1 var(--serif); }
+  .chiffre span { font-size: 12px; color: var(--muted); }
+  .liste { list-style: none; margin: 0; padding: 0; font-size: 13px; }
+  .liste li { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+  .liste li:last-child { border-bottom: 0; }
+  .liste .gris { color: var(--muted); text-align: right; white-space: nowrap; }
+  .codes { display: grid; gap: 6px; font-size: 13px; }
+  .codes div { display: flex; gap: 8px; align-items: baseline; }
+  .boutons { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .btn { border: 1px solid var(--line); background: var(--surface-solid); border-radius: 999px; padding: 8px 14px; font-size: 13px; font-weight: 500; cursor: pointer; }
+  .btn.plein { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  input[type=range] { width: 100%; accent-color: var(--empire); margin: 6px 0 2px; }
+  .curseur-legende { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); }
+
+  /* ---------- Accueil ---------- */
+  .accueil {
+    position: fixed; inset: 0; z-index: 20; background: var(--bg);
+    display: grid; place-items: center; padding: 24px 16px; overflow-y: auto; scrollbar-width: none;
+  }
+  .accueil::-webkit-scrollbar { display: none; }
+  .accueil-boite { width: 100%; max-width: 380px; }
+  .grec { font: 500 13px/1 var(--serif); letter-spacing: .4em; color: var(--empire); }
+  .accueil h2 { font: 600 52px/1 var(--serif); margin: 14px 0 12px; letter-spacing: -.01em; }
+  .accueil p { font-size: 15px; line-height: 1.55; color: var(--muted); margin: 0 0 22px; }
+  .accueil label { display: block; font-size: 12px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+  .accueil input[type=date] {
+    width: 100%; font: 500 18px var(--sans); color: var(--ink); background: var(--surface-solid);
+    border: 1px solid var(--line); border-radius: 12px; padding: 13px 14px; min-height: 52px;
+  }
+  .accueil .btn.plein { width: 100%; margin-top: 12px; padding: 14px; font-size: 15px; border-radius: 12px; }
+  .accueil .erreur { color: var(--empire); font-size: 13px; margin-top: 8px; min-height: 18px; }
+  .accueil .note { font-size: 12px; margin-top: 26px; color: var(--faint); }
+</style>
+</head>
+<body>
+  <div id="carte"><svg id="svg" role="img" aria-label="Carte de la position d’Alexandre le Grand"></svg></div>
+
+  <header class="haut">
+    <div class="date-bloc" id="dateBloc" title="Ouvrir les détails">
+      <div class="date-alex" id="dateAlex"></div>
+      <div class="age-ligne" id="ageLigne"></div>
+    </div>
+    <button class="rond" id="btnReglages" aria-label="Changer ma date de naissance">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c1.2-3.6 4-5.4 7.5-5.4s6.3 1.8 7.5 5.4"/></svg>
+    </button>
+  </header>
+
+  <div class="voyage" id="voyage" hidden><span id="voyageTxt">Voyage dans le temps <button id="btnAujourdhui">Revenir à aujourd’hui</button></span></div>
+
+  <div class="outils-carte" id="outils">
+    <button class="rond" id="btnCentrer" aria-label="Recentrer sur Alexandre">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4"/></svg>
+    </button>
+    <button class="rond" id="btnVue" aria-label="Voir tout l’empire">
+      <svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+    </button>
+  </div>
+  <div class="info-region" id="infoRegion" hidden></div>
+
+  <section class="fiche" id="fiche" aria-live="polite">
+    <button class="poignee" id="poignee" aria-label="Afficher plus de détails"></button>
+    <div class="defile" id="defile">
+      <div class="ligne-kicker"><span class="kicker" id="kicker"></span><span class="badge" id="badge"></span></div>
+      <h1 class="titre" id="titre"></h1>
+      <div class="sous" id="sous"></div>
+      <div class="evt">
+        <div class="evt-titre" id="evtTitre"></div>
+        <p class="texte" id="texte"></p>
+        <div class="src" id="src"></div>
+        <div class="nouveau-terr" id="nouveauTerr" hidden></div>
+      </div>
+
+      <div class="bloc" id="blocAvenir">
+        <h2>À venir</h2>
+        <p id="avenir"></p>
+      </div>
+      <div class="bloc" id="blocArmee">
+        <h2>Les troupes</h2>
+        <p id="armee"></p>
+        <p class="petit" id="armeeSrc"></p>
+        <p class="petit" id="dets"></p>
+      </div>
+      <div class="bloc" id="blocEmpire">
+        <h2>L’empire</h2>
+        <div class="chiffres">
+          <div class="chiffre"><b id="nbRegions">0</b><span>régions</span></div>
+          <div class="chiffre"><b id="nbKm">0</b><span>km parcourus</span></div>
+          <div class="chiffre"><b id="nbVilles">0</b><span>villes fondées</span></div>
+        </div>
+        <ul class="liste" id="listeRegions" style="margin-top:12px"></ul>
+      </div>
+      <div class="bloc">
+        <h2>Explorer sa vie</h2>
+        <input type="range" id="curseur" aria-label="Date dans la vie d’Alexandre">
+        <div class="curseur-legende"><span>Naissance, 356</span><span>Mort, 323</span></div>
+        <div class="boutons">
+          <button class="btn" id="btnLecture">▶ Lecture accélérée</button>
+          <button class="btn" id="btnRetour" hidden>Revenir à aujourd’hui</button>
+        </div>
+      </div>
+      <div class="bloc">
+        <h2>Sources et fiabilité</h2>
+        <p>Les positions viennent des historiens antiques d’Alexandre (Arrien, Plutarque, Diodore, Quinte-Curce), des tablettes astronomiques de Babylone et des chronologies modernes. Entre deux étapes connues, la position est estimée en supposant une marche régulière.</p>
+        <div class="codes" style="margin-top:10px">
+          <div><span class="badge f-j">Date attestée</span><span>jour donné par une source</span></div>
+          <div><span class="badge f-m">Mois connu</span><span>mois ou quinzaine</span></div>
+          <div><span class="badge f-s">Saison connue</span><span>saison ou année</span></div>
+          <div><span class="badge f-e">Date estimée</span><span>déduite des marches</span></div>
+        </div>
+        <div class="boutons"><button class="btn" id="btnNaissance">Changer ma date de naissance</button></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="accueil" id="accueil" hidden>
+    <form class="accueil-boite" id="formAccueil" novalidate>
+      <div class="grec">ΑΛΕΞΑΝΔΡΟΣ</div>
+      <h2>À ton âge</h2>
+      <p>Chaque jour, vois où était Alexandre le Grand quand il avait exactement ton âge, au jour près : où il marchait, où étaient ses troupes, jusqu’où s’étendait son empire.</p>
+      <label for="naissance">Ta date de naissance</label>
+      <input type="date" id="naissance" required min="1900-01-01">
+      <div class="erreur" id="erreurNaissance"></div>
+      <button class="btn plein" type="submit">Commencer</button>
+      <div class="note">Alexandre est né vers le 20 juillet 356 av. J.-C. et mort à Babylone le 11 juin 323 av. J.-C. Ta date de naissance reste sur ton appareil.</div>
+    </form>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+  <script src="data/geo.js"></script>
+  <script src="data/alexandre.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
